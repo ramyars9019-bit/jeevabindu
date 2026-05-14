@@ -1,0 +1,63 @@
+﻿{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "donors": {
+      ".indexOn": ["bloodGroup", "town", "verified", "available"],
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['name', 'bloodGroup', 'age', 'town', 'phone', 'verified', 'available']) && newData.child('name').isString() && newData.child('bloodGroup').isString() && newData.child('age').isNumber() && newData.child('age').val() >= 18 && newData.child('age').val() <= 65 && newData.child('town').isString() && newData.child('phone').isString() && newData.child('verified').isBoolean() && newData.child('available').isBoolean()",
+        "verified": {
+          ".validate": "newData.isBoolean()"
+        }
+      }
+    },
+
+    "alerts": {
+      "$town": {
+        ".read": "auth != null",
+        "$alertId": {
+          ".write": "auth != null && ((!data.exists() && newData.child('createdBy').val() === auth.uid && newData.child('town').val() === $town && newData.child('status').val() === 'open') || (data.exists() && (data.child('createdBy').val() === auth.uid || newData.child('status').val() === 'responded' || newData.child('status').val() === 'fulfilled')))",
+          ".validate": "newData.hasChildren(['bloodGroup', 'hospitalName', 'urgencyLevel', 'town', 'status', 'createdBy', 'createdAt']) && newData.child('bloodGroup').isString() && newData.child('hospitalName').isString() && newData.child('urgencyLevel').isString() && newData.child('town').val() === $town && newData.child('status').isString() && newData.child('createdBy').isString()"
+        }
+      }
+    },
+
+    "responses": {
+      "$alertId": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['alertId', 'donorUid', 'status', 'respondedAt']) && newData.child('alertId').val() === $alertId && newData.child('donorUid').val() === auth.uid && newData.child('status').val() === 'coming'"
+        }
+      }
+    },
+
+    "donationLogs": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$logId": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['donationDate', 'hospitalName', 'bloodGroup']) && newData.child('donationDate').isString() && newData.child('hospitalName').isString() && newData.child('bloodGroup').isString()"
+        }
+      }
+    },
+
+    "locations": {
+      ".read": "auth != null",
+      "$locationId": {
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        ".validate": "newData.hasChildren(['name', 'type']) && newData.child('name').isString() && newData.child('type').isString()"
+      }
+    },
+
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+      }
+    }
+  }
+}
